@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Snowfall One-Command Installer for macOS
 # Works either locally from the cloned repo (`./install.sh`)
-# or remotely (`curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/install.sh | bash`).
+# or standalone (`curl -fsSLO https://raw.githubusercontent.com/<owner>/<repo>/main/install.sh && chmod +x install.sh && ./install.sh`).
 
 REPO_SLUG="${SNOWFALL_REPO:-buildmyceo/snowfall}"
 INSTALL_DIR="${SNOWFALL_INSTALL_DIR:-/Applications}"
@@ -14,13 +14,15 @@ find_local_root() {
     pwd
     return 0
   fi
-  if [[ -n "${BASH_SOURCE[0]:-}" ]]; then
-    local dir
-    dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)"
-    if [[ -n "$dir" && -f "$dir/Package.swift" && -x "$dir/scripts/build_app.sh" ]]; then
-      echo "$dir"
-      return 0
-    fi
+  local script_path="$0"
+  if [[ -n "${BASH_VERSION:-}" && -n "${BASH_SOURCE[0]:-}" ]]; then
+    script_path="${BASH_SOURCE[0]}"
+  fi
+  local dir
+  dir="$(cd "$(dirname "$script_path")" 2>/dev/null && pwd || true)"
+  if [[ -n "$dir" && -f "$dir/Package.swift" && -x "$dir/scripts/build_app.sh" ]]; then
+    echo "$dir"
+    return 0
   fi
   return 1
 }
@@ -48,23 +50,23 @@ print_christmas_banner() {
   echo ""
   echo "  ${W}*  ${R}*  ${G}*  ${Y}*  ${W}*  ${R}*  ${G}*  ${Y}*  ${W}*  ${R}*  ${G}*  ${Y}*  ${W}*  ${R}*  ${G}*  ${Y}*  ${W}*${Z}"
   echo ""
-  printf "            ${W}█   █  ███  ████  ████  █   █${Z}\n"
-  printf "            ${W}█   █ █   █ █   █ █   █  █ █ ${Z}\n"
-  printf "            ${W}█████ █████ ████  ████    █  ${Z}\n"
-  printf "            ${W}█   █ █   █ █     █       █  ${Z}\n"
-  printf "            ${W}█   █ █   █ █     █       █  ${Z}\n"
+  printf "            ${R}█   █ ${W} ███  ${G}████  ${Y}████  ${R}█   █${Z}\n"
+  printf "            ${R}█   █ ${W}█   █ ${G}█   █ ${Y}█   █ ${R} █ █ ${Z}\n"
+  printf "            ${R}█████ ${W}█████ ${G}████  ${Y}████  ${R}  █  ${Z}\n"
+  printf "            ${R}█   █ ${W}█   █ ${G}█     ${Y}█     ${R}  █  ${Z}\n"
+  printf "            ${R}█   █ ${W}█   █ ${G}█     ${Y}█     ${R}  █  ${Z}\n"
   echo ""
-  printf "  ${R} ████ ${G}█   █ ${R}████  ${G}███ ${R} ████ ${G}█████ ${R}█   █ ${G} ███  ${R} ████${Z}\n"
-  printf "  ${R}█     ${G}█   █ ${R}█   █ ${G} █  ${R}█     ${G}  █   ${R}██ ██ ${G}█   █ ${R}█    ${Z}\n"
-  printf "  ${R}█     ${G}█████ ${R}████  ${G} █  ${R} ███  ${G}  █   ${R}█ █ █ ${G}█████ ${R} ███ ${Z}\n"
-  printf "  ${R}█     ${G}█   █ ${R}█  █  ${G} █  ${R}    █ ${G}  █   ${R}█   █ ${G}█   █ ${R}    █${Z}\n"
-  printf "  ${R} ████ ${G}█   █ ${R}█   █ ${G}███ ${R}████  ${G}  █   ${R}█   █ ${G}█   █ ${R}████ ${Z}\n"
+  printf "  ${G} ████ ${R}█   █ ${Y}████  ${W}███ ${G} ████ ${R}█████ ${Y}█   █ ${W} ███  ${G} ████${Z}\n"
+  printf "  ${G}█     ${R}█   █ ${Y}█   █ ${W} █  ${G}█     ${R}  █   ${Y}██ ██ ${W}█   █ ${G}█    ${Z}\n"
+  printf "  ${G}█     ${R}█████ ${Y}████  ${W} █  ${G} ███  ${R}  █   ${Y}█ █ █ ${W}█████ ${G} ███ ${Z}\n"
+  printf "  ${G}█     ${R}█   █ ${Y}█  █  ${W} █  ${G}    █ ${R}  █   ${Y}█   █ ${W}█   █ ${G}    █${Z}\n"
+  printf "  ${G} ████ ${R}█   █ ${Y}█   █ ${W}███ ${G}████  ${R}  █   ${Y}█   █ ${W}█   █ ${G}████ ${Z}\n"
   echo ""
-  printf "               ${Y}████   ███  ████  █████${Z}\n"
-  printf "               ${Y}█   █ █   █ █   █ █    ${Z}\n"
-  printf "               ${Y}████  █████ ████  ████ ${Z}\n"
-  printf "               ${Y}█   █ █   █ █   █ █    ${Z}\n"
-  printf "               ${Y}████  █   █ ████  █████${Z}\n"
+  printf "               ${R}████  ${W} ███  ${G}████  ${Y}█████${Z}\n"
+  printf "               ${R}█   █ ${W}█   █ ${G}█   █ ${Y}█    ${Z}\n"
+  printf "               ${R}████  ${W}█████ ${G}████  ${Y}████ ${Z}\n"
+  printf "               ${R}█   █ ${W}█   █ ${G}█   █ ${Y}█    ${Z}\n"
+  printf "               ${R}████  ${W}█   █ ${G}████  ${Y}█████${Z}\n"
   echo ""
   echo "  ${Y}*  ${G}*  ${R}*  ${W}*  ${Y}*  ${G}*  ${R}*  ${W}*  ${Y}*  ${G}*  ${R}*  ${W}*  ${Y}*  ${G}*  ${R}*  ${W}*  ${Y}*${Z}"
   echo ""
@@ -98,7 +100,7 @@ else
     fi
   fi
 
-  if [[ ! -d "$TARGET_APP" ]] || [[ -n "${TMP_DIR:-}" && ! -d "$TMP_DIR/unzipped/Snowfall.app" ]]; then
+  if [[ ! -d "$TMP_DIR/unzipped/Snowfall.app" ]]; then
     echo "Prebuilt release not found yet; building from source..."
     if ! command -v swift >/dev/null 2>&1; then
       echo "Swift toolchain not found. Triggering Apple Command Line Tools install..."

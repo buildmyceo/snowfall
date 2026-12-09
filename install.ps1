@@ -3,8 +3,8 @@
 Snowfall One-Command Installer for Windows 10 / 11.
 
 .DESCRIPTION
-Run locally inside the repo (`.\install.ps1`) or remotely:
-  irm https://raw.githubusercontent.com/<owner>/<repo>/main/install.ps1 | iex
+Run locally inside the repo (`.\install.ps1`) or download and run:
+  iwr -UseBasicParsing https://raw.githubusercontent.com/<owner>/<repo>/main/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File .\install.ps1
 Downloads the latest prebuilt Snowfall release (or builds from source if local/no release exists),
 installs Snowfall.exe into %LOCALAPPDATA%\Snowfall, creates Start Menu + Desktop shortcuts, and launches it.
 #>
@@ -48,6 +48,17 @@ function Write-BlockText([string]$Text, [string]$Color, [switch]$NoNewline) {
     }
 }
 
+function Write-MultiColorRows([array]$Rows, [string[]]$Colors, [string]$Indent) {
+    foreach ($row in $Rows) {
+        Write-Host -NoNewline $Indent
+        for ($i = 0; $i -lt $row.Length; $i++) {
+            $col = $Colors[$i % $Colors.Length]
+            Write-BlockText $row[$i] $col -NoNewline
+        }
+        Write-Host ""
+    }
+}
+
 function Write-SparkleLine([string[]]$Colors) {
     Write-Host -NoNewline "  "
     for ($i = 0; $i -lt 17; $i++) {
@@ -62,12 +73,17 @@ function Show-ChristmasBanner {
     Write-Host ""
     Write-SparkleLine @("White", "Red", "Green", "Yellow")
     Write-Host ""
-    Write-BlockText "            #   #  ###  ####  ####  #   #" "White"
-    Write-BlockText "            #   # #   # #   # #   #  # # " "White"
-    Write-BlockText "            ##### ##### ####  ####    #  " "White"
-    Write-BlockText "            #   # #   # #     #       #  " "White"
-    Write-BlockText "            #   # #   # #     #       #  " "White"
+
+    $happyRows = @(
+        @("#   # ", " ###  ", "####  ", "####  ", "#   #"),
+        @("#   # ", "#   # ", "#   # ", "#   # ", " # # "),
+        @("##### ", "##### ", "####  ", "####  ", "  #  "),
+        @("#   # ", "#   # ", "#     ", "#     ", "  #  "),
+        @("#   # ", "#   # ", "#     ", "#     ", "  #  ")
+    )
+    Write-MultiColorRows $happyRows @("Red", "White", "Green", "Yellow", "Red") "            "
     Write-Host ""
+
     $christmasRows = @(
         @(" #### ", "#   # ", "####  ", "### ", " #### ", "##### ", "#   # ", " ###  ", " ####"),
         @("#     ", "#   # ", "#   # ", " #  ", "#     ", "  #   ", "## ## ", "#   # ", "#    "),
@@ -75,21 +91,19 @@ function Show-ChristmasBanner {
         @("#     ", "#   # ", "#  #  ", " #  ", "    # ", "  #   ", "#   # ", "#   # ", "    #"),
         @(" #### ", "#   # ", "#   # ", "### ", "####  ", "  #   ", "#   # ", "#   # ", "#### ")
     )
-    foreach ($row in $christmasRows) {
-        Write-Host -NoNewline "  "
-        for ($i = 0; $i -lt $row.Length; $i++) {
-            $col = if ($i % 2 -eq 0) { "Red" } else { "Green" }
-            Write-BlockText $row[$i] $col -NoNewline
-        }
-        Write-Host ""
-    }
+    Write-MultiColorRows $christmasRows @("Green", "Red", "Yellow", "White", "Green", "Red", "Yellow", "White", "Green") "  "
     Write-Host ""
-    Write-BlockText "               ####   ###  ####  #####" "Yellow"
-    Write-BlockText "               #   # #   # #   # #    " "Yellow"
-    Write-BlockText "               ####  ##### ####  #### " "Yellow"
-    Write-BlockText "               #   # #   # #   # #    " "Yellow"
-    Write-BlockText "               ####  #   # ####  #####" "Yellow"
+
+    $babeRows = @(
+        @("####  ", " ###  ", "####  ", "#####"),
+        @("#   # ", "#   # ", "#   # ", "#    "),
+        @("####  ", "##### ", "####  ", "#### "),
+        @("#   # ", "#   # ", "#   # ", "#    "),
+        @("####  ", "#   # ", "####  ", "#####")
+    )
+    Write-MultiColorRows $babeRows @("Red", "White", "Green", "Yellow") "               "
     Write-Host ""
+
     Write-SparkleLine @("Yellow", "Green", "Red", "White")
     Write-Host ""
 }

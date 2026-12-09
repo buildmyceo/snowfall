@@ -7,7 +7,7 @@ A native, interactive desktop snowfall & snowman overlay for **macOS** (Swift + 
 ### macOS (Terminal)
 Downloads the latest prebuilt app (or builds locally if cloned) into `/Applications/Snowfall.app` and launches it automatically:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/buildmyceo/snowfall/main/install.sh
+curl -fsSLO https://raw.githubusercontent.com/buildmyceo/snowfall/main/install.sh && chmod +x install.sh && ./install.sh
 ```
 Or inside a cloned folder:
 ```bash
@@ -17,7 +17,7 @@ Or inside a cloned folder:
 ### Windows 10 / 11 (PowerShell)
 Downloads the latest `Snowfall.exe` release (or installs Rust & builds from source automatically), installs to `%LOCALAPPDATA%\Snowfall`, creates Start Menu & Desktop shortcuts, and launches it:
 ```powershell
-irm https://raw.githubusercontent.com/buildmyceo/snowfall/main/install.ps1 
+iwr -UseBasicParsing https://raw.githubusercontent.com/buildmyceo/snowfall/main/install.ps1 -OutFile install.ps1; powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 Or inside a cloned folder:
 ```powershell
