@@ -1,0 +1,68 @@
+name: Build Snowfall (macOS & Windows)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Swift tests
+        run: swift test
+      - name: Build Snowfall.app and DMG
+        run: |
+          chmod +x scripts/build_app.sh scripts/generate_icon.swift
+          ./scripts/build_app.sh
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Snowfall-macOS
+          path: |
+            dist/Snowfall.dmg
+            dist/Snowfall.app
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Run Windows tests
+        run: cargo test --manifest-path windows/Cargo.toml
+      - name: Build Snowfall.exe (release)
+        run: cargo build --release --manifest-path windows/Cargo.toml
+      - name: Package Windows ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item windows/target/release/Snowfall.exe dist/Snowfall.exe
+          Copy-Item README.md dist/README.md
+          Compress-Archive -Path dist/Snowfall.exe, dist/README.md -DestinationPath dist/Snowfall-Windows-x64.zip -Force
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Snowfall-Windows-x64
+          path: dist/Snowfall-Windows-x64.zip
+
+  release:
+    needs: [ build-macos, build-windows ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/Snowfall-macOS/Snowfall.dmg
+            artifacts/Snowfall-Windows-x64/Snowfall-Windows-x64.zip

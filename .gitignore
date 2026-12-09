@@ -1,0 +1,13 @@
+# Builds & caches
+.build/
+windows/target/
+dist/
+*.dmg
+*.app/
+*.exe
+
+# macOS / Editors
+.DS_Store
+*.swp
+.vscode/
+.swiftpm/xcode/
