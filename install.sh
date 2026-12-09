@@ -38,6 +38,38 @@ install_app_bundle() {
   open "$TARGET_APP"
 }
 
+print_christmas_banner() {
+  local W=$'\033[1;97m'
+  local R=$'\033[1;91m'
+  local G=$'\033[1;92m'
+  local Y=$'\033[1;93m'
+  local Z=$'\033[0m'
+
+  echo ""
+  echo "  ${W}*  ${R}*  ${G}*  ${Y}*  ${W}*  ${R}*  ${G}*  ${Y}*  ${W}*  ${R}*  ${G}*  ${Y}*  ${W}*  ${R}*  ${G}*  ${Y}*  ${W}*${Z}"
+  echo ""
+  printf "            ${W}█   █  ███  ████  ████  █   █${Z}\n"
+  printf "            ${W}█   █ █   █ █   █ █   █  █ █ ${Z}\n"
+  printf "            ${W}█████ █████ ████  ████    █  ${Z}\n"
+  printf "            ${W}█   █ █   █ █     █       █  ${Z}\n"
+  printf "            ${W}█   █ █   █ █     █       █  ${Z}\n"
+  echo ""
+  printf "  ${R} ████ ${G}█   █ ${R}████  ${G}███ ${R} ████ ${G}█████ ${R}█   █ ${G} ███  ${R} ████${Z}\n"
+  printf "  ${R}█     ${G}█   █ ${R}█   █ ${G} █  ${R}█     ${G}  █   ${R}██ ██ ${G}█   █ ${R}█    ${Z}\n"
+  printf "  ${R}█     ${G}█████ ${R}████  ${G} █  ${R} ███  ${G}  █   ${R}█ █ █ ${G}█████ ${R} ███ ${Z}\n"
+  printf "  ${R}█     ${G}█   █ ${R}█  █  ${G} █  ${R}    █ ${G}  █   ${R}█   █ ${G}█   █ ${R}    █${Z}\n"
+  printf "  ${R} ████ ${G}█   █ ${R}█   █ ${G}███ ${R}████  ${G}  █   ${R}█   █ ${G}█   █ ${R}████ ${Z}\n"
+  echo ""
+  printf "               ${Y}████   ███  ████  █████${Z}\n"
+  printf "               ${Y}█   █ █   █ █   █ █    ${Z}\n"
+  printf "               ${Y}████  █████ ████  ████ ${Z}\n"
+  printf "               ${Y}█   █ █   █ █   █ █    ${Z}\n"
+  printf "               ${Y}████  █   █ ████  █████${Z}\n"
+  echo ""
+  echo "  ${Y}*  ${G}*  ${R}*  ${W}*  ${Y}*  ${G}*  ${R}*  ${W}*  ${Y}*  ${G}*  ${R}*  ${W}*  ${Y}*  ${G}*  ${R}*  ${W}*  ${Y}*${Z}"
+  echo ""
+}
+
 echo "=== Snowfall macOS Setup ==="
 
 if LOCAL_ROOT="$(find_local_root)"; then
@@ -47,44 +79,40 @@ if LOCAL_ROOT="$(find_local_root)"; then
   if [[ ! -d "$LOCAL_ROOT/dist/Snowfall.app" ]]; then
     ./scripts/build_app.sh
   else
-    # Rebuild if any Swift source is newer than the existing binary
     NEWEST_SRC="$(find Sources Package.swift -type f -newer "$LOCAL_ROOT/dist/Snowfall.app/Contents/MacOS/Snowfall" 2>/dev/null | head -n 1 || true)"
     if [[ -n "$NEWEST_SRC" ]]; then
       ./scripts/build_app.sh
     fi
   fi
   install_app_bundle "$LOCAL_ROOT/dist/Snowfall.app"
-  echo "Done! Snowfall is running and installed in $TARGET_APP."
-  exit 0
-fi
+else
+  TMP_DIR="$(mktemp -d)"
+  trap 'rm -rf "$TMP_DIR"' EXIT
 
-# Remote execution (`curl ... | bash`): try prebuilt GitHub Release ZIP first (zero compiler needed)
-TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TMP_DIR"' EXIT
+  ZIP_URL="https://github.com/${REPO_SLUG}/releases/latest/download/Snowfall-macOS.zip"
+  echo "Checking prebuilt release from $REPO_SLUG..."
+  if curl -fsSL -o "$TMP_DIR/Snowfall-macOS.zip" "$ZIP_URL"; then
+    ditto -x -k "$TMP_DIR/Snowfall-macOS.zip" "$TMP_DIR/unzipped"
+    if [[ -d "$TMP_DIR/unzipped/Snowfall.app" ]]; then
+      install_app_bundle "$TMP_DIR/unzipped/Snowfall.app"
+    fi
+  fi
 
-ZIP_URL="https://github.com/${REPO_SLUG}/releases/latest/download/Snowfall-macOS.zip"
-echo "Checking prebuilt release from $REPO_SLUG..."
-if curl -fsSL -o "$TMP_DIR/Snowfall-macOS.zip" "$ZIP_URL"; then
-  ditto -x -k "$TMP_DIR/Snowfall-macOS.zip" "$TMP_DIR/unzipped"
-  if [[ -d "$TMP_DIR/unzipped/Snowfall.app" ]]; then
-    install_app_bundle "$TMP_DIR/unzipped/Snowfall.app"
-    echo "Done! Snowfall is running and installed in $TARGET_APP."
-    exit 0
+  if [[ ! -d "$TARGET_APP" ]] || [[ -n "${TMP_DIR:-}" && ! -d "$TMP_DIR/unzipped/Snowfall.app" ]]; then
+    echo "Prebuilt release not found yet; building from source..."
+    if ! command -v swift >/dev/null 2>&1; then
+      echo "Swift toolchain not found. Triggering Apple Command Line Tools install..."
+      xcode-select --install || true
+      echo "Finish the Command Line Tools prompt, then re-run this command."
+      exit 1
+    fi
+    git clone --depth 1 "https://github.com/${REPO_SLUG}.git" "$TMP_DIR/repo"
+    cd "$TMP_DIR/repo"
+    chmod +x scripts/build_app.sh scripts/generate_icon.swift
+    ./scripts/build_app.sh
+    install_app_bundle "$TMP_DIR/repo/dist/Snowfall.app"
   fi
 fi
 
-# Fallback: clone source repo and build natively
-echo "Prebuilt release not found yet; building from source..."
-if ! command -v swift >/dev/null 2>&1; then
-  echo "Swift toolchain not found. Triggering Apple Command Line Tools install..."
-  xcode-select --install || true
-  echo "Finish the Command Line Tools prompt, then re-run this command."
-  exit 1
-fi
-
-git clone --depth 1 "https://github.com/${REPO_SLUG}.git" "$TMP_DIR/repo"
-cd "$TMP_DIR/repo"
-chmod +x scripts/build_app.sh scripts/generate_icon.swift
-./scripts/build_app.sh
-install_app_bundle "$TMP_DIR/repo/dist/Snowfall.app"
 echo "Done! Snowfall is running and installed in $TARGET_APP."
+print_christmas_banner

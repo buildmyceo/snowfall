@@ -38,6 +38,62 @@ function New-Shortcut([string]$Path, [string]$Target) {
     }
 }
 
+function Write-BlockText([string]$Text, [string]$Color, [switch]$NoNewline) {
+    $blk = [string][char]0x2588
+    $rendered = $Text.Replace('#', $blk)
+    if ($NoNewline) {
+        Write-Host -NoNewline $rendered -ForegroundColor $Color
+    } else {
+        Write-Host $rendered -ForegroundColor $Color
+    }
+}
+
+function Write-SparkleLine([string[]]$Colors) {
+    Write-Host -NoNewline "  "
+    for ($i = 0; $i -lt 17; $i++) {
+        $col = $Colors[$i % $Colors.Length]
+        $sep = if ($i -lt 16) { "  " } else { "" }
+        Write-Host -NoNewline ("*" + $sep) -ForegroundColor $col
+    }
+    Write-Host ""
+}
+
+function Show-ChristmasBanner {
+    Write-Host ""
+    Write-SparkleLine @("White", "Red", "Green", "Yellow")
+    Write-Host ""
+    Write-BlockText "            #   #  ###  ####  ####  #   #" "White"
+    Write-BlockText "            #   # #   # #   # #   #  # # " "White"
+    Write-BlockText "            ##### ##### ####  ####    #  " "White"
+    Write-BlockText "            #   # #   # #     #       #  " "White"
+    Write-BlockText "            #   # #   # #     #       #  " "White"
+    Write-Host ""
+    $christmasRows = @(
+        @(" #### ", "#   # ", "####  ", "### ", " #### ", "##### ", "#   # ", " ###  ", " ####"),
+        @("#     ", "#   # ", "#   # ", " #  ", "#     ", "  #   ", "## ## ", "#   # ", "#    "),
+        @("#     ", "##### ", "####  ", " #  ", " ###  ", "  #   ", "# # # ", "##### ", " ### "),
+        @("#     ", "#   # ", "#  #  ", " #  ", "    # ", "  #   ", "#   # ", "#   # ", "    #"),
+        @(" #### ", "#   # ", "#   # ", "### ", "####  ", "  #   ", "#   # ", "#   # ", "#### ")
+    )
+    foreach ($row in $christmasRows) {
+        Write-Host -NoNewline "  "
+        for ($i = 0; $i -lt $row.Length; $i++) {
+            $col = if ($i % 2 -eq 0) { "Red" } else { "Green" }
+            Write-BlockText $row[$i] $col -NoNewline
+        }
+        Write-Host ""
+    }
+    Write-Host ""
+    Write-BlockText "               ####   ###  ####  #####" "Yellow"
+    Write-BlockText "               #   # #   # #   # #    " "Yellow"
+    Write-BlockText "               ####  ##### ####  #### " "Yellow"
+    Write-BlockText "               #   # #   # #   # #    " "Yellow"
+    Write-BlockText "               ####  #   # ####  #####" "Yellow"
+    Write-Host ""
+    Write-SparkleLine @("Yellow", "Green", "Red", "White")
+    Write-Host ""
+}
+
 function Install-SnowfallExe([string]$SourceExe) {
     Stop-RunningSnowfall
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
@@ -69,25 +125,23 @@ function Ensure-RustToolchain {
 
 Write-Host "=== Snowfall Windows Setup ===" -ForegroundColor Cyan
 
-# Case 1: Local cloned repository (`.\install.ps1`)
 $LocalCargo = if ($PSScriptRoot) { Join-Path $PSScriptRoot "windows\Cargo.toml" } else { ".\windows\Cargo.toml" }
 if (Test-Path $LocalCargo) {
     $LocalPrebuilt = if ($PSScriptRoot) { Join-Path $PSScriptRoot "dist\Snowfall-Windows-x64.exe" } else { ".\dist\Snowfall-Windows-x64.exe" }
     if (Test-Path $LocalPrebuilt) {
         Install-SnowfallExe $LocalPrebuilt
-        Write-Host "Done! Installed to $ExeTarget (check System Tray for snowflake menu)." -ForegroundColor Green
-        return
+    } else {
+        Ensure-RustToolchain
+        Write-Host "Building Snowfall.exe from local source..."
+        cargo build --release --manifest-path $LocalCargo
+        $BuiltExe = Join-Path (Split-Path -Parent $LocalCargo) "target\release\Snowfall.exe"
+        Install-SnowfallExe $BuiltExe
     }
-    Ensure-RustToolchain
-    Write-Host "Building Snowfall.exe from local source..."
-    cargo build --release --manifest-path $LocalCargo
-    $BuiltExe = Join-Path (Split-Path -Parent $LocalCargo) "target\release\Snowfall.exe"
-    Install-SnowfallExe $BuiltExe
     Write-Host "Done! Installed to $ExeTarget (check System Tray for snowflake menu)." -ForegroundColor Green
+    Show-ChristmasBanner
     return
 }
 
-# Case 2: Remote 1-liner (`irm ... | iex`) -> Download prebuilt release ZIP first (instant, zero compiler)
 $TmpDir = Join-Path $env:TEMP ("snowfall-setup-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $TmpDir | Out-Null
 
@@ -124,6 +178,7 @@ try {
     }
 
     Write-Host "Done! Installed to $ExeTarget (check your System Tray for the snowflake icon)." -ForegroundColor Green
+    Show-ChristmasBanner
 } finally {
     Remove-Item -Recurse -Force $TmpDir -ErrorAction SilentlyContinue
 }
