@@ -2,6 +2,32 @@
 
 A native, interactive desktop snowfall & snowman overlay for **macOS** (Swift + Metal) and **Windows** (Rust + Win32 Layered Overlay).
 
+## One-Command Setup
+
+### macOS (Terminal)
+Downloads the latest prebuilt app (or builds locally if cloned) into `/Applications/Snowfall.app` and launches it automatically:
+```bash
+curl -fsSL https://raw.githubusercontent.com/buildmyceo/snowfall/main/install.sh | bash
+```
+Or inside a cloned folder:
+```bash
+./install.sh
+```
+
+### Windows 10 / 11 (PowerShell)
+Downloads the latest `Snowfall.exe` release (or installs Rust & builds from source automatically), installs to `%LOCALAPPDATA%\Snowfall`, creates Start Menu & Desktop shortcuts, and launches it:
+```powershell
+irm https://raw.githubusercontent.com/buildmyceo/snowfall/main/install.ps1 | iex
+```
+Or inside a cloned folder:
+```powershell
+.\install.ps1
+```
+
+> If you push to a custom repo slug `<owner>/<repo>`, pass `SNOWFALL_REPO=<owner>/<repo>` before running the command.
+
+---
+
 ## Features
 
 - **Whole-Screen Snowfall**: Smooth desktop snowfall over all open windows or behind windows on your desktop.
@@ -14,36 +40,18 @@ A native, interactive desktop snowfall & snowman overlay for **macOS** (Swift + 
 
 ---
 
-## macOS Install & Build
+## Manual Build from Source
 
-### Run Prebuilt App
-- Open `dist/Snowfall.dmg` and drag **Snowfall.app** into **Applications**, or run:
+- **macOS (macOS 13+):**
   ```bash
-  open dist/Snowfall.app
+  ./scripts/build_app.sh
+  ```
+- **Windows (Windows 10/11 + Rust):**
+  ```powershell
+  .\windows\build_windows.ps1
   ```
 
-### Build from Source (macOS 13+)
-```bash
-chmod +x scripts/build_app.sh scripts/generate_icon.swift
-./scripts/build_app.sh
-```
+## Shortcuts
 
-**macOS Shortcuts:** `⌥⌘S` (Drop Snowman) • `⌥⌘P` (Send Plows) • `⌥⌘F` (Pause/Resume) • `⌥⌘G` (Wind Gust)
-
----
-
-## Windows Install & Build (Windows 10 / 11)
-
-The Windows version lives in [`windows/`](windows) with **zero external crate dependencies** and includes a native click-through transparent desktop overlay, System Tray menu, global hotkeys, and startup toggle (`HKCU\...\Run`).
-
-### Prebuilt Binary
-Download `Snowfall-Windows-x64.zip` from **GitHub Releases** (or CI Artifacts), extract it, and run `Snowfall.exe`. Right-click the snowflake icon in the Windows System Tray for settings.
-
-### Build from Source (Windows)
-Requires [Rust](https://rustup.rs/) (`stable`):
-```powershell
-.\windows\build_windows.ps1
-```
-Output executable: `dist\Snowfall-Windows-x64.exe`
-
-**Windows Shortcuts:** `Ctrl+Alt+S` (Drop Snowman) • `Ctrl+Alt+P` (Send Plows) • `Ctrl+Alt+F` (Pause/Resume) • `Ctrl+Alt+G` (Wind Gust) • `Alt` + Drag on snowball (Slingshot throw)
+- **macOS:** `⌥⌘S` (Drop Snowman) • `⌥⌘P` (Send Plows) • `⌥⌘F` (Pause/Resume) • `⌥⌘G` (Wind Gust) • `⌥` + Drag (Slingshot / Brush)
+- **Windows:** `Ctrl+Alt+S` (Drop Snowman) • `Ctrl+Alt+P` (Send Plows) • `Ctrl+Alt+F` (Pause/Resume) • `Ctrl+Alt+G` (Wind Gust) • `Alt` + Drag on snowball (Slingshot throw)

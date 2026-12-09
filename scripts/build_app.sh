@@ -79,15 +79,17 @@ PLIST
 echo "4) Signing bundle (ad-hoc)..."
 codesign --force --deep --sign - "$APP_BUNDLE"
 
-echo "5) Creating drag-to-Applications DMG installer..."
-rm -rf "$DMG_STAGING" "$DMG_PATH"
+echo "5) Creating drag-to-Applications DMG & ZIP installers..."
+rm -rf "$DMG_STAGING" "$DMG_PATH" "$DIST_DIR/${APP_NAME}-macOS.zip"
 mkdir -p "$DMG_STAGING"
 cp -R "$APP_BUNDLE" "$DMG_STAGING/"
 ln -s /Applications "$DMG_STAGING/Applications"
 hdiutil create -volname "$APP_NAME" -srcfolder "$DMG_STAGING" -ov -format UDZO "$DMG_PATH" >/dev/null
 rm -rf "$DMG_STAGING"
+ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$DIST_DIR/${APP_NAME}-macOS.zip"
 
 echo ""
 echo "Built:"
 echo "  App bundle: $APP_BUNDLE"
 echo "  Installer : $DMG_PATH"
+echo "  Zip       : $DIST_DIR/${APP_NAME}-macOS.zip"

@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run Swift tests
         run: swift test
-      - name: Build Snowfall.app and DMG
+      - name: Build Snowfall.app, DMG, and ZIP
         run: |
-          chmod +x scripts/build_app.sh scripts/generate_icon.swift
+          chmod +x scripts/build_app.sh scripts/generate_icon.swift install.sh
           ./scripts/build_app.sh
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
@@ -25,7 +25,7 @@ jobs:
           name: Snowfall-macOS
           path: |
             dist/Snowfall.dmg
-            dist/Snowfall.app
+            dist/Snowfall-macOS.zip
 
   build-windows:
     runs-on: windows-latest
@@ -52,7 +52,7 @@ jobs:
 
   release:
     needs: [ build-macos, build-windows ]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -60,9 +60,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
-      - name: Create GitHub Release
+      - name: Publish GitHub Release (macOS + Windows)
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Snowfall Latest' }}
+          make_latest: true
           files: |
             artifacts/Snowfall-macOS/Snowfall.dmg
+            artifacts/Snowfall-macOS/Snowfall-macOS.zip
             artifacts/Snowfall-Windows-x64/Snowfall-Windows-x64.zip
