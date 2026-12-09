@@ -57,7 +57,18 @@ final class WindowTracker {
                 continue
             }
             let owner = entry[kCGWindowOwnerName as String] as? String ?? ""
-            if owner == "Dock" || owner == "Window Server" || owner == "Wallpaper" {
+            if owner == "Dock"
+                || owner == "Window Server"
+                || owner == "Wallpaper"
+                || owner == "Control Center"
+                || owner == "Control Centre"
+                || owner == "Notification Center"
+                || owner == "Notification Centre"
+                || owner == "Spotlight" {
+                continue
+            }
+            let title = entry[kCGWindowName as String] as? String ?? ""
+            if owner == "Finder" && title.isEmpty {
                 continue
             }
             let layer = entry[kCGWindowLayer as String] as? Int ?? 0

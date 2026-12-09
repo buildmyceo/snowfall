@@ -132,7 +132,15 @@ struct MenuPopoverView: View {
                 toggleRow("Cursor Swirl & Eye Tracking", systemImage: "cursorarrow.motionlines", isOn: $settings.cursorInteraction)
                 toggleRow("Natural Wind Gusts", systemImage: "wind.snow", isOn: $settings.autoGusts)
                 toggleRow("Keep Snow Above Dock", systemImage: "dock.rectangle", isOn: $settings.respectDock)
-                toggleRow("Bottom-Only in Full Screen", systemImage: "arrow.up.left.and.arrow.down.right", isOn: $settings.bottomOnlyInFullScreen)
+                toggleRow(
+                    "Snow in Full Screen",
+                    systemImage: "arrow.up.left.and.arrow.down.right",
+                    isOn: Binding(
+                        get: { !settings.bottomOnlyInFullScreen },
+                        set: { settings.bottomOnlyInFullScreen = !$0 }
+                    )
+                )
+                .help("Turn on so snow keeps falling even when an app is in full screen")
                 toggleRow("Snowplow Truck", systemImage: "car.side", isOn: $settings.enableBulldozer)
                 if settings.enableBulldozer {
                     toggleRow("Auto-Plow at Snow Limit", systemImage: "repeat", isOn: $settings.autoPlowSnow)

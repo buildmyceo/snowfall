@@ -103,6 +103,10 @@ public final class SnowSettings: ObservableObject {
     @Published public var bottomOnlyInFullScreen: Bool {
         didSet { defaults.set(bottomOnlyInFullScreen, forKey: Keys.bottomOnlyInFullScreen) }
     }
+    public var snowInFullScreen: Bool {
+        get { !bottomOnlyInFullScreen }
+        set { bottomOnlyInFullScreen = !newValue }
+    }
     @Published public var enableBulldozer: Bool {
         didSet { defaults.set(enableBulldozer, forKey: Keys.enableBulldozer) }
     }

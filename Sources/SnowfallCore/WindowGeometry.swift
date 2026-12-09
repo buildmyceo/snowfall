@@ -12,31 +12,23 @@ public enum WindowGeometry {
         }
     }
 
-    /// Detects whether a screen is currently occupied by a native Full-Screen Space or a maximized/filled window.
+    /// Detects whether a screen is currently occupied by a true native Full-Screen Space or full-display app window.
+    /// Regular maximized/zoomed windows below the menu bar or auto-hide menu bars on an empty desktop return false.
     public static func isFullScreenCovering(
         windowsFrontToBack: [RawWindow],
         screenSize: CGSize,
         visibleLocalFrame: CGRect
     ) -> Bool {
-        // Native macOS Full-Screen Spaces hide the menu bar so visible height nearly matches full screen height
-        if visibleLocalFrame.height >= screenSize.height - 2.0 {
-            return true
-        }
-
-        let fullScreenWidthThreshold = screenSize.width * 0.94
-        let fullScreenHeightThreshold = screenSize.height * 0.90
-        let filledWidthThreshold = max(200.0, Double(visibleLocalFrame.width) - 16.0)
-        let filledHeightThreshold = max(200.0, Double(visibleLocalFrame.height) - 16.0)
+        let menuBarHidden = visibleLocalFrame.height >= screenSize.height - 2.0
+        let fullW = screenSize.width - 8.0
+        let fullH = menuBarHidden ? (screenSize.height - 42.0) : (screenSize.height - 8.0)
 
         for win in windowsFrontToBack {
             let f = win.cocoaFrame
             let clampedW = min(Double(screenSize.width), Double(f.maxX)) - max(0.0, Double(f.minX))
             let clampedH = min(Double(screenSize.height), Double(f.maxY)) - max(0.0, Double(f.minY))
 
-            if clampedW >= fullScreenWidthThreshold && clampedH >= fullScreenHeightThreshold {
-                return true
-            }
-            if clampedW >= filledWidthThreshold && clampedH >= filledHeightThreshold {
+            if clampedW >= fullW && clampedH >= fullH && f.minX <= 6.0 && f.minY <= 6.0 {
                 return true
             }
         }

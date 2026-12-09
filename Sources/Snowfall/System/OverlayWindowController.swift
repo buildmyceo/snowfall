@@ -271,7 +271,14 @@ final class OverlayWindowController {
     }
 
     func ensureOrderedOnActiveSpace() {
-        window.orderFrontRegardless()
+        switch settings.layerMode {
+        case .overWindows:
+            window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.dockWindow)) + 1)
+            window.orderFrontRegardless()
+        case .behindWindows:
+            window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
+            window.orderBack(nil)
+        }
     }
 
     func close() {

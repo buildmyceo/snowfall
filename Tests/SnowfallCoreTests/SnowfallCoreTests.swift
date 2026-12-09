@@ -190,7 +190,7 @@ struct SnowfallCoreTests {
         #expect(!sim.splats.isEmpty)
     }
 
-    @Test("Full-screen detection identifies native full-screen and filled windows, not normal windows")
+    @Test("Full-screen detection triggers on true full screen, not normal or auto-hide-menu-bar desktop windows")
     func fullScreenDetection() {
         let screenSize = CGSize(width: 1440, height: 900)
         let desktopVisible = CGRect(x: 0, y: 0, width: 1440, height: 870)
@@ -205,24 +205,37 @@ struct SnowfallCoreTests {
             visibleLocalFrame: desktopVisible
         ))
 
-        let maximizedWindow = WindowGeometry.RawWindow(
+        // Regular zoomed/maximized app window below the menu bar should still let snow fall
+        let zoomedNormalWindow = WindowGeometry.RawWindow(
             windowID: 2,
             cocoaFrame: CGRect(x: 0, y: 0, width: 1440, height: 870)
         )
-        #expect(WindowGeometry.isFullScreenCovering(
-            windowsFrontToBack: [maximizedWindow],
+        #expect(!WindowGeometry.isFullScreenCovering(
+            windowsFrontToBack: [zoomedNormalWindow],
             screenSize: screenSize,
             visibleLocalFrame: desktopVisible
         ))
 
-        #expect(WindowGeometry.isFullScreenCovering(
+        // Empty desktop with auto-hidden menu bar should NOT be mistaken for full screen
+        #expect(!WindowGeometry.isFullScreenCovering(
             windowsFrontToBack: [],
+            screenSize: screenSize,
+            visibleLocalFrame: CGRect(x: 0, y: 0, width: 1440, height: 900)
+        ))
+
+        // True full-screen app covering full display
+        let trueFullScreen = WindowGeometry.RawWindow(
+            windowID: 3,
+            cocoaFrame: CGRect(x: 0, y: 0, width: 1440, height: 900)
+        )
+        #expect(WindowGeometry.isFullScreenCovering(
+            windowsFrontToBack: [trueFullScreen],
             screenSize: screenSize,
             visibleLocalFrame: CGRect(x: 0, y: 0, width: 1440, height: 900)
         ))
     }
 
-    @Test("Bottom-only full-screen mode fades falling snow while keeping bottom snow and snowmen")
+    @Test("Bottom-only full-screen mode pauses falling snow until Snow in Full Screen is turned on")
     func bottomOnlyFullScreenKeepsBottomSnowAndSnowmen() {
         let settings = SnowSettings(defaults: UserDefaults(suiteName: "test.bottomOnlyFS")!)
         settings.bottomOnlyInFullScreen = true
@@ -241,7 +254,9 @@ struct SnowfallCoreTests {
         #expect(sim.snowmen.count == 1)
         #expect(sim.groundHeight(at: 400) > 0.0)
 
-        sim.isScreenFullScreen = false
+        // Turning ON Snow in Full Screen resumes falling snow even while full screen
+        settings.snowInFullScreen = true
+        #expect(!settings.bottomOnlyInFullScreen)
         for _ in 0..<25 {
             sim.step(dt: 0.03, settings: settings)
         }

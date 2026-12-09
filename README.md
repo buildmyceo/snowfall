@@ -36,7 +36,7 @@ Or inside a cloned folder:
 - **Red Snowplow Truck**: Auto-triggers once accumulated bottom snow crosses your configured height limit (preserving your snowmen!).
 - **Red / Yellow Rope Mini-Truck**: Lowers from the top of the screen on a braided rope, collects window-top snow in its blade mound, and spills/dumps it down onto the bottom snowbank.
 - **Window-Top Snow & Shake-to-Spread**: Snow accumulates along visible open window tops and icicles; moving or shaking a window smoothly sheds and fans snow down onto the snowbank below.
-- **Bottom-Only Full-Screen Mode**: Pauses falling snow automatically when an app is full screen while keeping your bottom snowbank and snowmen alive.
+- **Snow in Full Screen Toggle**: By default, true full-screen apps keep only bottom snow & snowmen — turn **Snow in Full Screen** ON in the menu bar / tray anytime so snow falls even in full screen! Snow always continues falling normally across zoomed/maximized windows.
 
 ---
 

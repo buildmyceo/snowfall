@@ -200,7 +200,15 @@ impl WindowTrackerWin32 {
             let clen = GetClassNameW(hwnd, class_buf.as_mut_ptr(), class_buf.len() as i32);
             if clen > 0 {
                 let cname = String::from_utf16_lossy(&class_buf[..clen as usize]);
-                if cname == "Shell_TrayWnd" || cname == "Shell_SecondaryTrayWnd" || cname == "Progman" || cname == "WorkerW" {
+                if cname == "Shell_TrayWnd"
+                    || cname == "Shell_SecondaryTrayWnd"
+                    || cname == "Progman"
+                    || cname == "WorkerW"
+                    || cname == "Windows.UI.Core.CoreWindow"
+                    || cname == "ForegroundStaging"
+                    || cname == "DummyDWMListenerWindow"
+                    || cname == "EdgeUiInputTopWndClass"
+                {
                     return 1;
                 }
             }
@@ -418,9 +426,9 @@ impl AppRuntime {
         append(menu, MF_SEPARATOR, 0, "");
         append(
             menu,
-            MF_STRING | if self.settings.bottom_only_in_fullscreen { MF_CHECKED } else { 0 },
+            MF_STRING | if !self.settings.bottom_only_in_fullscreen { MF_CHECKED } else { 0 },
             CMD_TOGGLE_BOTTOM_FULLSCREEN,
-            "Bottom-Only When Full-Screen",
+            "Snow in Full Screen",
         );
         append(
             menu,

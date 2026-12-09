@@ -85,23 +85,20 @@ pub fn compute_visible_ledges(
     results
 }
 
-/// Detects whether any normal app window fills essentially the whole monitor.
+/// Detects whether a foreground app window is truly full screen (covering screen & taskbar).
+/// Normal maximized windows sitting above the taskbar still allow snowfall.
 pub fn is_full_screen_covering(
     windows_front_to_back: &[RawWindow],
     screen_size: Size,
-    work_area_local: Rect,
+    _work_area_local: Rect,
 ) -> bool {
     for w in windows_front_to_back {
         let r = w.rect;
-        let covers_screen = r.width >= screen_size.width - 12.0
-            && r.height >= screen_size.height - 12.0
-            && r.min_x() <= 8.0
-            && r.min_y() <= 8.0;
-        let covers_work_area = r.width >= screen_size.width - 12.0
-            && r.height >= work_area_local.height - 2.0
-            && r.min_y() <= work_area_local.min_y() + 2.0
-            && r.max_y() >= screen_size.height - 8.0;
-        if covers_screen || covers_work_area {
+        let covers_screen = r.width >= screen_size.width - 8.0
+            && r.height >= screen_size.height - 8.0
+            && r.min_x() <= 4.0
+            && r.min_y() <= 4.0;
+        if covers_screen {
             return true;
         }
     }

@@ -191,6 +191,17 @@ fn fullscreen_occlusion_and_persistence_and_renderer_work() {
     assert_eq!(ledges.len(), 2);
     assert_eq!(ledges[1].visible_top_spans.len(), 2);
 
+    // Maximized normal window above the Windows taskbar should still keep snow falling
+    assert!(!is_full_screen_covering(
+        &[RawWindow {
+            window_id: 8,
+            rect: Rect::new(0.0, 48.0, 1920.0, 1032.0),
+        }],
+        Size::new(1920.0, 1080.0),
+        Rect::new(0.0, 48.0, 1920.0, 1032.0),
+    ));
+
+    // True full-screen window covering entire screen & taskbar
     assert!(is_full_screen_covering(
         &[RawWindow {
             window_id: 9,
